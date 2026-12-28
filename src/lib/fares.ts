@@ -1,0 +1,24 @@
+export const VEHS = [
+      { id: "e_rickshaw", label: "🛺 E-Rickshaw (4 Seats)", gate: "Vidyapeeth Barricade (250m walk)" },
+        { id: "auto", label: "🚕 Auto Rickshaw (3 Seats)", gate: "Harinikunj Crossing (400m walk)" },
+          { id: "sedan", label: "🚗 AC Sedan (4 Seats)", gate: "Multi-Level Parking / Sunrakh Rd" },
+            { id: "suv", label: "🚙 SUV Innova (7 Seats)", gate: "Multi-Level Parking / Sunrakh Rd" },
+              { id: "traveller", label: "🚐 Tempo Traveller (17 Seats)", gate: "Chhatikara / Rukmini Vihar Parking" }
+              ];
+
+              const COORDS: Record<string, [number, number]> = {
+                "Banke Bihari": [27.5804, 77.6908], "Prem Mandir": [27.5718, 77.6722],
+                  "ISKCON": [27.5739, 77.6778], "Nidhivan": [27.5819, 77.6989],
+                    "Chhatikara": [27.5625, 77.6485], "Mathura Junction": [27.4764, 77.6728],
+                      "Janmabhoomi": [27.5048, 77.6698], "Bus Stand": [27.4882, 77.6754],
+                        "Govardhan": [27.4975, 77.4648], "Barsana": [27.6478, 77.3765]
+                        };
+
+                        export function calcRoadKm(a: string, b: string): number {
+                          const findC = (t: string) => Object.entries(COORDS).find(([k]) => t.includes(k))?.[1];
+                            const c1 = findC(a), c2 = findC(b);
+                              if (!c1 || !c2) return a && b && a !== b ? 6 : 2;
+                                const R = 6371, dLat = (c2[0] - c1[0]) * Math.PI / 180, dLon = (c2[1] - c1[1]) * Math.PI / 180;
+                                  const x = Math.sin(dLat / 2) ** 2 + Math.cos(c1[0] * Math.PI / 180) * Math.cos(c2[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+                                    return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 1.35 * 10) / 10);
+                                    }
