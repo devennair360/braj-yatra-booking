@@ -4,11 +4,11 @@ import { useState } from "react";
 export default function QrStandeeGenerator() {
   const [mode, setMode] = useState<"hotel" | "driver">("hotel");
   const [partnerName, setPartnerName] = useState("HOTEL_VRINDAVAN");
-  const baseUrl = "https://360thirdeye.in";
+  const sub = "yatra.360thirdeye.in";
 
   const cleanCode = partnerName.trim().toUpperCase().replace(/[^A-Z0-9_]/g, "_") || "DIRECT";
-  const targetUrl = mode === "hotel" ? `${baseUrl}?ref=${cleanCode}` : `${baseUrl}/driver`;
-  const qrImgUrl = `https://qrserver.com{encodeURIComponent(targetUrl)}`;
+  const targetUrl = mode === "hotel" ? "https://" + sub + "?ref=" + cleanCode : "https://" + sub + "/driver";
+  const qrImgUrl = "https://qrserver.com" + encodeURIComponent(targetUrl);
 
   return (
     <div className="min-h-screen bg-slate-100 p-4 max-w-lg mx-auto space-y-4">
@@ -31,30 +31,19 @@ export default function QrStandeeGenerator() {
           <p className="text-xl font-extrabold">🙏 ब्रज यात्रा सवारी (Braj Yatra Ride)</p>
           <p className="text-xs text-orange-100">वृंदावन • मथुरा • गोवर्धन • बरसाना</p>
         </div>
-
         {mode === "hotel" ? (
           <>
-            <p className="text-lg font-extrabold text-slate-900">
-              फिक्स रेट ई-रिक्शा, ऑटो और टैक्सी बुक करें<br />
-              <span className="text-sm font-semibold text-orange-700">No Haggling • Fixed Govt-Style Fares • 15-Sec Booking</span>
-            </p>
-            <div className="flex justify-center py-2">
-              <img src={qrImgUrl} alt="Scan to Book Ride" className="w-56 h-56 border-4 border-amber-200 rounded-2xl p-2" />
-            </div>
+            <p className="text-lg font-extrabold text-slate-900">फिक्स रेट ई-रिक्शा, ऑटो और टैक्सी बुक करें<br /><span className="text-sm font-semibold text-orange-700">No Haggling • Fixed Fares • 15-Sec Booking</span></p>
+            <div className="flex justify-center py-2"><img src={qrImgUrl} alt="Scan QR" className="w-56 h-56 border-4 border-amber-200 rounded-2xl p-2" /></div>
             <p className="text-sm font-bold text-slate-800">📱 कैमरा खोलें • QR स्कैन करें • सीधे ड्राइवर को कैश/UPI दें</p>
-            <p className="text-[11px] font-mono text-slate-400">Partner ID: {cleanCode} • yatra.360thirdeye.in</p>
+            <p className="text-[11px] font-mono text-slate-400">Partner ID: {cleanCode} • {sub}</p>
           </>
         ) : (
           <>
-            <p className="text-lg font-extrabold text-slate-900">
-              ड्राइवर भाइयों के लिए 15 दिन फ्री यात्री बुकिंग!<br />
-              <span className="text-sm font-semibold text-emerald-700">0% Commission • Keep 100% Cash/UPI Directly</span>
-            </p>
-            <div className="flex justify-center py-2">
-              <img src={qrImgUrl} alt="Driver Registration QR" className="w-56 h-56 border-4 border-emerald-200 rounded-2xl p-2" />
-            </div>
+            <p className="text-lg font-extrabold text-slate-900">ड्राइवर भाइयों के लिए 15 दिन फ्री यात्री बुकिंग!<br /><span className="text-sm font-semibold text-emerald-700">0% Commission • Keep 100% Cash/UPI Directly</span></p>
+            <div className="flex justify-center py-2"><img src={qrImgUrl} alt="Driver QR" className="w-56 h-56 border-4 border-emerald-200 rounded-2xl p-2" /></div>
             <p className="text-sm font-bold text-slate-800">📲 QR स्कैन करें और 30 सेकंड में जुड़ें</p>
-            <p className="text-[11px] font-mono text-slate-400">yatra.360thirdeye.in/driver</p>
+            <p className="text-[11px] font-mono text-slate-400">{sub}/driver</p>
           </>
         )}
       </div>
