@@ -14,48 +14,54 @@ const POPULAR_CARS = [
             const [model, setModel] = useState("");
               const [fare, setFare] = useState("");
                 const [time, setTime] = useState("");
+                  const [toll, setToll] = useState<"Toll Extra" | "Toll Included">("Toll Extra");
 
-                  const today = new Date().toISOString().split("T")[0];
-                    const isActive = (driver?.pass_expiry_date && driver.pass_expiry_date >= today) || Number(driver?.wallet_balance || 0) >= 50;
+                    const today = new Date().toISOString().split("T")[0];
+                      const isActive = (driver?.pass_expiry_date && driver.pass_expiry_date >= today) || Number(driver?.wallet_balance || 0) >= 50;
 
-                      const post = async () => {
-                          if (!isActive) return alert("Please activate your Pass or Wallet first!");
-                              if (!city.trim() || !model.trim() || !fare || Number(fare) < 300) return alert("Enter city, car model & valid fare");
-                                  const routeLabel = dir === "from_vrn" ? `Vrindavan ➔ ${city.trim()}` : `${city.trim()} ➔ Vrindavan`;
-                                      const { error } = await supabase.from("outstation_cabs").insert({
-                                            driver_id: user.id, driver_name: user.full_name, driver_phone: user.phone,
-                                                  plate_number: plate || "UP85CAB", vehicle_category: model.trim(),
-                                                        destination_city: routeLabel, departure_time: time.trim() || "Flexible", fixed_fare: Number(fare)
-                                                            });
-                                                                if (error) return alert(error.message);
-                                                                    alert(`Posted! ${model.trim()} • ${routeLabel} for ₹${fare}`);
-                                                                        setCity(""); setModel(""); setFare(""); setTime("");
-                                                                          };
+                        const post = async () => {
+                            if (!isActive) return alert("Please activate your Pass or Wallet first!");
+                                if (!city.trim() || !model.trim() || !fare || Number(fare) < 300) return alert("Enter city, car model & valid fare");
+                                    const routeLabel = dir === "from_vrn" ? `Vrindavan ➔ ${city.trim()}` : `${city.trim()} ➔ Vrindavan`;
+                                        const timeAndToll = `${time.trim() || "Flexible"} • ${toll}`;
+                                            const { error } = await supabase.from("outstation_cabs").insert({
+                                                  driver_id: user.id, driver_name: user.full_name, driver_phone: user.phone,
+                                                        plate_number: plate || "UP85CAB", vehicle_category: model.trim(),
+                                                              destination_city: routeLabel, departure_time: timeAndToll, fixed_fare: Number(fare)
+                                                                  });
+                                                                      if (error) return alert(error.message);
+                                                                          alert(`Posted! ${model.trim()} • ${routeLabel} for ₹${fare} (${toll})`);
+                                                                              setCity(""); setModel(""); setFare(""); setTime("");
+                                                                                };
 
-                                                                            if (!isActive) {
-                                                                                return (
-                                                                                      <div className="bg-slate-800/70 p-4 rounded-2xl border border-red-500/40 text-xs text-amber-200">
-                                                                                              🔒 <b>Outstation Return Cab Pool</b> is exclusively for Active Pass / Wallet drivers. Renew below to unlock!
-                                                                                                    </div>
-                                                                                                        );
-                                                                                                          }
+                                                                                  if (!isActive) {
+                                                                                      return (
+                                                                                            <div className="bg-slate-800/70 p-4 rounded-2xl border border-red-500/40 text-xs text-amber-200">
+                                                                                                    🔒 <b>Outstation Return Cab Pool</b> is exclusively for Active Pass / Wallet drivers. Renew below to unlock!
+                                                                                                          </div>
+                                                                                                              );
+                                                                                                                }
 
-                                                                                                            return (
-                                                                                                                <div className="bg-slate-800 p-4 rounded-2xl space-y-2 border border-amber-500/40">
-                                                                                                                      <p className="font-bold text-sm text-amber-300">🛣️ Post Return Cab (Paid Member Feature)</p>
-                                                                                                                            <div className="grid grid-cols-2 gap-1.5">
-                                                                                                                                    <button onClick={() => setDir("from_vrn")} className={"py-1.5 rounded-lg text-xs font-bold " + (dir === "from_vrn" ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-white")}>Vrindavan ➔ Other City</button>
-                                                                                                                                            <button onClick={() => setDir("to_vrn")} className={"py-1.5 rounded-lg text-xs font-bold " + (dir === "to_vrn" ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-white")}>Other City ➔ Vrindavan</button>
-                                                                                                                                                  </div>
-                                                                                                                                                        <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={dir === "from_vrn" ? "Destination City (e.g. Delhi, Agra)" : "Pickup City (e.g. Delhi Airport, Agra)"} className="w-full p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
-                                                                                                                                                              <input list="car-models" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Select or Type Car (e.g. Dzire, Ertiga, Innova)" className="w-full p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
-                                                                                                                                                                    <datalist id="car-models">{POPULAR_CARS.map((c) => <option key={c} value={c} />)}</datalist>
-                                                                                                                                                                          <div className="grid grid-cols-2 gap-2">
-                                                                                                                                                                                  <input type="number" value={fare} onChange={(e) => setFare(e.target.value)} placeholder="Your Fare ₹" className="p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
-                                                                                                                                                                                          <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="Departure Time (4 PM)" className="p-2.5 rounded-xl bg-slate-700 text-sm text-white" />
-                                                                                                                                                                                                </div>
-                                                                                                                                                                                                      <button onClick={post} className="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Post Return Cab {fare ? `• ₹${fare}` : ""}</button>
-                                                                                                                                                                                                          </div>
-                                                                                                                                                                                                            );
-                                                                                                                                                                                                            }
-                                                                                                                                                                                                            
+                                                                                                                  return (
+                                                                                                                      <div className="bg-slate-800 p-4 rounded-2xl space-y-2 border border-amber-500/40">
+                                                                                                                            <p className="font-bold text-sm text-amber-300">🛣️ Post Return Cab (Paid Member Feature)</p>
+                                                                                                                                  <div className="grid grid-cols-2 gap-1.5">
+                                                                                                                                          <button onClick={() => setDir("from_vrn")} className={"py-1.5 rounded-lg text-xs font-bold " + (dir === "from_vrn" ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-white")}>Vrindavan ➔ Other City</button>
+                                                                                                                                                  <button onClick={() => setDir("to_vrn")} className={"py-1.5 rounded-lg text-xs font-bold " + (dir === "to_vrn" ? "bg-amber-500 text-slate-950" : "bg-slate-700 text-white")}>Other City ➔ Vrindavan</button>
+                                                                                                                                                        </div>
+                                                                                                                                                              <input value={city} onChange={(e) => setCity(e.target.value)} placeholder={dir === "from_vrn" ? "Destination City (e.g. Delhi, Agra)" : "Pickup City (e.g. Delhi Airport, Agra)"} className="w-full p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
+                                                                                                                                                                    <input list="car-models" value={model} onChange={(e) => setModel(e.target.value)} placeholder="Select or Type Car (e.g. Dzire, Ertiga, Innova)" className="w-full p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
+                                                                                                                                                                          <datalist id="car-models">{POPULAR_CARS.map((c) => <option key={c} value={c} />)}</datalist>
+                                                                                                                                                                                <div className="grid grid-cols-2 gap-2">
+                                                                                                                                                                                        <input type="number" value={fare} onChange={(e) => setFare(e.target.value)} placeholder="Your Fare ₹" className="p-2.5 rounded-xl bg-slate-700 text-sm font-bold text-white" />
+                                                                                                                                                                                                <input value={time} onChange={(e) => setTime(e.target.value)} placeholder="Time (e.g. 4 PM)" className="p-2.5 rounded-xl bg-slate-700 text-sm text-white" />
+                                                                                                                                                                                                      </div>
+                                                                                                                                                                                                            <div className="grid grid-cols-2 gap-1.5">
+                                                                                                                                                                                                                    <button onClick={() => setToll("Toll Extra")} className={"py-1.5 rounded-lg text-xs font-bold " + (toll === "Toll Extra" ? "bg-orange-600 text-white" : "bg-slate-700 text-slate-300")}>🧾 Toll Extra (FASTag)</button>
+                                                                                                                                                                                                                            <button onClick={() => setToll("Toll Included")} className={"py-1.5 rounded-lg text-xs font-bold " + (toll === "Toll Included" ? "bg-emerald-600 text-white" : "bg-slate-700 text-slate-300")}>✅ Toll Included</button>
+                                                                                                                                                                                                                                  </div>
+                                                                                                                                                                                                                                        <button onClick={post} className="w-full bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl text-sm">Post Return Cab {fare ? `• ₹${fare} (${toll})` : ""}</button>
+                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                              );
+                                                                                                                                                                                                                                              }
+                                                                                                                                                                                                                                              
