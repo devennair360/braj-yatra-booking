@@ -36,3 +36,11 @@ export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_
                                                     }
                                                       } catch {}
                                                       }
+export const OUTSTATION_ROUTES: Record<string, { km: number; sedan: number; suv: number; traveller: number }> = {
+    "Agra (Taj Mahal / Cantt)": { km: 65, sedan: 1600, suv: 2300, traveller: 3800 },
+      "Noida / Greater Noida": { km: 145, sedan: 2900, suv: 4200, traveller: 6800 },
+        "Delhi / IGI Airport": { km: 165, sedan: 3300, suv: 4700, traveller: 7500 },
+          "Gurugram / Faridabad": { km: 155, sedan: 3100, suv: 4500, traveller: 7200 },
+            "Aligarh": { km: 65, sedan: 1600, suv: 2300, traveller: 3800 },
+              "Jaipur": { km: 235, sedan: 4600, suv: 6500, traveller: 10500 }
+              };
