@@ -22,3 +22,17 @@ export const VEHS = [
                                   const x = Math.sin(dLat / 2) ** 2 + Math.cos(c1[0] * Math.PI / 180) * Math.cos(c2[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
                                     return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 1.35 * 10) / 10);
                                     }
+export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_text?: string }) {
+    try {
+        const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
+            [784, 988, 1175].forEach((freq, i) => {
+                  const osc = ctx.createOscillator();
+                        osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
+                              osc.connect(ctx.destination); osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.14);
+                                  });
+                                      navigator.vibrate?.([500, 150, 500, 150, 500]);
+                                          if (r && typeof Notification !== "undefined" && Notification.permission === "granted") {
+                                                new Notification("New Ride • ₹" + r.quoted_fare, { body: r.pickup_text + " ➔ " + r.drop_text });
+                                                    }
+                                                      } catch {}
+                                                      }
