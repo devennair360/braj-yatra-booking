@@ -24,3 +24,10 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+@keyframes driveAcross {
+    0% { transform: translateX(-15%); }
+      100% { transform: translateX(115%); }
+      }
+      .animate-drive-slow { animation: driveAcross 11s linear infinite; }
+      .animate-drive-med { animation: driveAcross 9s linear infinite; }
+      .animate-drive-fast { animation: driveAcross 7s linear infinite; }
