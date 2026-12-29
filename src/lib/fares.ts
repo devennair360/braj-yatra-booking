@@ -22,7 +22,7 @@ export const VEHS = [
                                   const x = Math.sin(dLat / 2) ** 2 + Math.cos(c1[0] * Math.PI / 180) * Math.cos(c2[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
                                     return Math.max(2, Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)) * 1.35 * 10) / 10);
                                     }
-export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_text?: string }) {
+export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_text?: string }, voiceOn = true) {
     try {
         const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
             [784, 1175].forEach((freq, i) => {
@@ -31,20 +31,46 @@ export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_
                               osc.connect(ctx.destination); osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.14);
                                   });
                                       navigator.vibrate?.([500, 150, 500, 150, 500]);
-                                          if (typeof window !== "undefined" && "speechSynthesis" in window && r?.pickup_text) {
-                                                window.speechSynthesis.cancel();
-                                                      const msg = new SpeechSynthesisUtterance(
-                                                              `नई बुकिंग आई है! ${r.pickup_text} से ${r.drop_text}, किराया ${r.quoted_fare} रुपये`
-                                                                    );
-                                                                          msg.lang = "hi-IN";
-                                                                                msg.rate = 0.95;
-                                                                                      window.speechSynthesis.speak(msg);
-                                                                                          }
-                                                                                              if (r && typeof Notification !== "undefined" && Notification.permission === "granted") {
-                                                                                                    new Notification("New Ride • ₹" + r.quoted_fare, { body: r.pickup_text + " ➔ " + r.drop_text });
-                                                                                                        }
-                                                                                                          } catch {}
-                                                                                                          }
+                                          if (voiceOn && typeof window !== "undefined" && "speechSynthesis" in window) {
+                                                const text = r?.pickup_text
+                                                        ? `नई बुकिंग आई है! ${r.pickup_text} से ${r.drop_text}, किराया ${r.quoted_fare} रुपये`
+                                                                : "नई बुकिंग अलर्ट चालू है";
+                                                                      setTimeout(() => {
+                                                                              window.speechSynthesis.cancel();
+                                                                                      const msg = new SpeechSynthesisUtterance(text);
+                                                                                              msg.lang = "hi-IN"; msg.rate = 0.95;
+                                                                                                      window.speechSynthesis.speak(msg);
+                                                                                                            }, 400);
+                                                                                                                }
+                                                                                                                    if (r && typeof Notification !== "undefined" && Notification.permission === "granted") {
+                                                                                                                          new Notification("New Ride • ₹" + r.quoted_fare, { body: r.pickup_text + " ➔ " + r.drop_text });
+                                                                                                                              }
+                                                                                                                                } catch {}
+                                                                                                                                }
+
+
+    
+        
+            
+                  
+                        
+                              
+                                  
+                                      
+                                          
+                                                
+                                                      
+                                                              
+                                                                    
+                                                                          
+                                                                                
+                                                                                      
+                                                                                          
+                                                                                              
+                                                                                                    
+                                                                                                        
+                                                                                                          
+                                                                                                          
 
 
     
