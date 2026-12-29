@@ -25,17 +25,41 @@ export const VEHS = [
 export function ringLoud(r?: { quoted_fare?: number; pickup_text?: string; drop_text?: string }) {
     try {
         const ctx = new (window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext)();
-            [784, 988, 1175].forEach((freq, i) => {
+            [784, 1175].forEach((freq, i) => {
                   const osc = ctx.createOscillator();
                         osc.type = "sawtooth"; osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.16);
                               osc.connect(ctx.destination); osc.start(ctx.currentTime + i * 0.16); osc.stop(ctx.currentTime + i * 0.16 + 0.14);
                                   });
                                       navigator.vibrate?.([500, 150, 500, 150, 500]);
-                                          if (r && typeof Notification !== "undefined" && Notification.permission === "granted") {
-                                                new Notification("New Ride • ₹" + r.quoted_fare, { body: r.pickup_text + " ➔ " + r.drop_text });
-                                                    }
-                                                      } catch {}
-                                                      }
+                                          if (typeof window !== "undefined" && "speechSynthesis" in window && r?.pickup_text) {
+                                                window.speechSynthesis.cancel();
+                                                      const msg = new SpeechSynthesisUtterance(
+                                                              `नई बुकिंग आई है! ${r.pickup_text} से ${r.drop_text}, किराया ${r.quoted_fare} रुपये`
+                                                                    );
+                                                                          msg.lang = "hi-IN";
+                                                                                msg.rate = 0.95;
+                                                                                      window.speechSynthesis.speak(msg);
+                                                                                          }
+                                                                                              if (r && typeof Notification !== "undefined" && Notification.permission === "granted") {
+                                                                                                    new Notification("New Ride • ₹" + r.quoted_fare, { body: r.pickup_text + " ➔ " + r.drop_text });
+                                                                                                        }
+                                                                                                          } catch {}
+                                                                                                          }
+
+
+    
+         
+            
+                  
+                        
+                              
+                                  
+                                      
+                                          
+                                                
+                                                    
+                                                    
+                                                      
 export const OUTSTATION_ROUTES: Record<string, { km: number; sedan: number; suv: number; traveller: number }> = {
     "Agra (Taj Mahal / Cantt)": { km: 65, sedan: 1600, suv: 2300, traveller: 3800 },
       "Noida / Greater Noida": { km: 145, sedan: 2900, suv: 4200, traveller: 6800 },
