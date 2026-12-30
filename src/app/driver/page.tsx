@@ -59,10 +59,12 @@ export default function DriverPortal() {
                                                                                                                                                         }, [driver, voiceMode]);
 
                                                                                                                                                           const activeRides = rides.filter((r) => !skipped.includes(r.id) && ((driver?.is_online && r.status === "searching") || (r.status === "accepted" && r.driver_id === user?.id)));
-                                                                                                                                                            const doneRides = rides.filter((r) => r.status === "completed" && r.driver_id === user?.id);
+                                                                                                                                                              const today = new Date().toLocaleDateString("en-CA");
+                                                                                                                                                                const doneRides = rides.filter((r) => r.status === "completed" && r.driver_id === user?.id && new Date(r.created_at).toLocaleDateString("en-CA") === today);
+
                                                                                                                                                               const earned = doneRides.reduce((sum, r) => sum + Number(r.quoted_fare || 0), 0);
                                                                                                                                                                 const hasPending = activeRides.some((r) => r.status === "searching");
-                                                                                                                                                                  const mapsUrl = (place: string) => "https://" + "https://google.com" + encodeURIComponent(place + ", Vrindavan, Uttar Pradesh");
+                                                                                                                                                                  const mapsUrl = (place: string) => "https://google.com" + encodeURIComponent(place + ", Vrindavan, Uttar Pradesh");
 
                                                                                                                                                                     useEffect(() => {
                                                                                                                                                                         if (!driver?.is_online || !hasPending || muted) return;
