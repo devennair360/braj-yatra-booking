@@ -1,6 +1,8 @@
 
 
 "use client";
+import AdminAuditBox from "@/lib/AdminAuditBox";
+
 import AdminAdsBox from "@/lib/AdminAdsBox";
 import { useState } from "react";
 import { supabase } from "@/lib/supabase";
@@ -103,6 +105,8 @@ export default function AdminDashboard() {
           </div>
         ))}
       </div>
+      <AdminAuditBox />
+      
       <AdminAdsBox />
     </div>
   );
